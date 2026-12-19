@@ -99,25 +99,36 @@ fun filterShoppingItems(
 }
 
 fun sortShoppingItems(items: List<ShoppingItem>, mode: SortMode): List<ShoppingItem> = when (mode) {
+    // Keys are compared left to right; 0 always sorts before 1, hence the
+    // urgent flag is mapped to 0/1 to put urgent items first inside an
+    // otherwise ascending comparison.
     SortMode.PAR_RAYON -> items.sortedWith(
-        compareBy<ShoppingItem> { categoryIndex(it.category) }
-            .thenBy { it.checked }
-            .thenByDescending { it.priority == PRIORITY_URGENT }
-            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        compareBy<ShoppingItem>(
+            { categoryIndex(it.category) },
+            { it.checked },
+            { if (it.priority == PRIORITY_URGENT) 0 else 1 },
+            { it.name.lowercase(Locale.FRENCH) }
+        )
     )
     SortMode.NOM -> items.sortedWith(
-        compareBy<ShoppingItem>(String.CASE_INSENSITIVE_ORDER) { it.name }
-            .thenBy { categoryIndex(it.category) }
+        compareBy<ShoppingItem>(
+            { it.name.lowercase(Locale.FRENCH) },
+            { categoryIndex(it.category) }
+        )
     )
     SortMode.A_COCHER -> items.sortedWith(
-        compareBy<ShoppingItem> { it.checked }
-            .thenByDescending { it.priority == PRIORITY_URGENT }
-            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        compareBy<ShoppingItem>(
+            { it.checked },
+            { if (it.priority == PRIORITY_URGENT) 0 else 1 },
+            { it.name.lowercase(Locale.FRENCH) }
+        )
     )
     SortMode.URGENTS -> items.sortedWith(
-        compareByDescending<ShoppingItem> { it.priority == PRIORITY_URGENT }
-            .thenBy { it.checked }
-            .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        compareBy<ShoppingItem>(
+            { if (it.priority == PRIORITY_URGENT) 0 else 1 },
+            { it.checked },
+            { it.name.lowercase(Locale.FRENCH) }
+        )
     )
 }
 
