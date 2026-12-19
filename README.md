@@ -30,6 +30,9 @@ zéro oubli dans les rayons.
   via le menu de partage Android.
 - **100 % local** : aucune inscription, aucun serveur, aucune pub.
   La liste est stockée sur le téléphone (SharedPreferences).
+- **Interface joyeuse** : fond crème ensoleillé, dégradé violet→corail,
+  une couleur par rayon, panier mascotte souriant en guise de logo
+  (icône générée par `tools/generate_icon.py`), mode sombre automatique.
 
 ## Télécharger l'APK (sans compiler)
 
@@ -108,6 +111,7 @@ app/src/main/java/com/wistudio/listemaligne/
 ├── MainActivity.kt   # Interface Jetpack Compose (Material 3)
 └── Model.kt          # Articles, rayons, tris, recherche, partage, stockage local
 app/src/test/.../     # Tests unitaires (JUnit)
+tools/generate_icon.py # Régénère l'icône de l'application (Pillow)
 .github/workflows/    # Compilation automatique de l'APK
 ```
 
