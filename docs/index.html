@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liste Maligne — la liste de courses qui range tout, toute seule</title>
+<meta name="description" content="Liste Maligne est une application Android gratuite et joyeuse pour faire ses courses : articles triés par rayon, budget estimé, zéro oubli. 100 % local, sans compte ni publicité.">
+<link rel="icon" href="icon.png" type="image/png">
+<style>
+  :root{
+    --violet:#6D28D9; --violet-dark:#3B1173; --corail:#FF6B4A; --jaune:#FFC53D;
+    --cream:#FFF7EA; --ink:#2D1B4E; --muted:#6B5B7A; --card:#FFFFFF;
+    --radius:20px; --shadow:0 10px 30px rgba(61,17,115,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--cream);color:var(--ink);line-height:1.55}
+  a{color:var(--violet)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  header{position:sticky;top:0;background:rgba(255,247,234,.92);backdrop-filter:blur(8px);border-bottom:1px solid #F3E6CF;z-index:10}
+  .nav{display:flex;align-items:center;gap:12px;height:64px}
+  .nav img{width:40px;height:40px}
+  .nav .brand{font-weight:800;font-size:1.15rem;color:var(--ink);text-decoration:none}
+  .nav nav{margin-left:auto;display:flex;gap:20px;align-items:center}
+  .nav nav a{text-decoration:none;color:var(--ink);font-weight:600;font-size:.95rem}
+  .nav nav a:hover{color:var(--violet)}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:12px 22px;font-weight:700;text-decoration:none;border:none;cursor:pointer;font-size:1rem;transition:transform .15s ease,box-shadow .15s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-coral{background:var(--corail);color:#fff;box-shadow:0 8px 20px rgba(255,107,74,.35)}
+  .btn-ghost{background:#fff;color:var(--ink);border:2px solid #F0E2C8}
+  .btn-small{padding:9px 16px;font-size:.9rem}
+
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:64px 0 72px}
+  .badge{display:inline-block;background:#FFE29A;color:var(--violet-dark);font-weight:700;font-size:.82rem;padding:6px 14px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:2.7rem;line-height:1.12;font-weight:900;letter-spacing:-.5px;margin-bottom:18px}
+  h1 .accent{color:var(--violet)}
+  .lead{font-size:1.15rem;color:var(--muted);max-width:34rem;margin-bottom:28px}
+  .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+  .points{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.92rem;font-weight:600}
+  .points span::before{content:"✓ ";color:#1FA36B;font-weight:900}
+
+  /* ---- Mockup téléphone ---- */
+  .phone{width:320px;max-width:100%;margin:0 auto;background:#211335;border-radius:44px;padding:12px;box-shadow:0 30px 60px rgba(61,17,115,.28);transform:rotate(2deg)}
+  .screen{background:var(--cream);border-radius:34px;overflow:hidden}
+  .appbar{background:#FFE29A;padding:16px 18px;display:flex;align-items:center;gap:10px}
+  .appbar img{width:32px;height:32px}
+  .appbar strong{font-size:1.05rem;font-weight:800}
+  .progress-card{margin:14px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px rgba(61,17,115,.07)}
+  .progress-top{display:flex;align-items:baseline;gap:10px}
+  .progress-top .pct{font-weight:900;color:var(--violet);font-size:1.25rem}
+  .progress-top .phrase{font-size:.78rem;color:var(--muted)}
+  .bar{height:8px;border-radius:99px;background:#FFEFE0;margin-top:9px;overflow:hidden}
+  .bar i{display:block;height:100%;width:50%;background:var(--violet);border-radius:99px;transition:width .3s ease}
+  .search{margin:0 14px 6px;background:#fff;border-radius:999px;padding:9px 16px;color:var(--muted);font-size:.85rem}
+  .aisle{display:flex;align-items:center;gap:8px;margin:14px 16px 6px;font-weight:800;font-size:.92rem}
+  .aisle .dot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px}
+  .item{display:flex;align-items:center;gap:10px;margin:6px 14px;background:#fff;border-radius:14px;padding:9px 12px;box-shadow:0 1px 5px rgba(61,17,115,.05)}
+  .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #B9A8CC;display:grid;place-items:center;cursor:pointer;font-size:14px;color:#fff;user-select:none}
+  .item.done .box{background:#1FA36B;border-color:#1FA36B}
+  .item .name{font-weight:700;font-size:.92rem}
+  .item.done .name{text-decoration:line-through;color:var(--muted)}
+  .item .qty{font-size:.78rem;color:var(--violet);font-weight:800}
+  .item .price{margin-left:auto;font-weight:800;font-size:.88rem}
+  .hint{text-align:center;color:var(--muted);font-size:.78rem;padding:4px 0 16px}
+
+  section{padding:56px 0}
+  h2{font-size:1.9rem;font-weight:900;text-align:center;margin-bottom:10px}
+  .sub{text-align:center;color:var(--muted);max-width:36rem;margin:0 auto 36px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .feature{background:var(--card);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+  .feature .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;margin-bottom:14px}
+  .feature h3{font-size:1.08rem;margin-bottom:6px}
+  .feature p{color:var(--muted);font-size:.95rem}
+
+  .steps{background:#fff;border-radius:28px;box-shadow:var(--shadow);padding:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+  .step .num{width:44px;height:44px;border-radius:50%;background:var(--jaune);color:var(--violet-dark);font-weight:900;font-size:1.2rem;display:grid;place-items:center;margin-bottom:12px}
+  .step h3{margin-bottom:6px}
+  .step p{color:var(--muted);font-size:.94rem}
+  .note{margin-top:22px;background:#FFE29A;border-radius:16px;padding:16px 20px;font-size:.94rem;text-align:center}
+  .note strong{color:var(--violet-dark)}
+
+  footer{padding:36px 0 44px;text-align:center;color:var(--muted);font-size:.9rem}
+  footer .links{display:flex;gap:18px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+  footer a{font-weight:600;text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;padding-top:40px;text-align:center}
+    .lead{margin-left:auto;margin-right:auto}
+    .cta-row,.points{justify-content:center}
+    h1{font-size:2.1rem}
+    .grid,.steps{grid-template-columns:1fr}
+    .nav nav a:not(.btn){display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <img src="icon.png" alt="Logo de Liste Maligne">
+    <a class="brand" href="#">Liste Maligne</a>
+    <nav>
+      <a href="#fonctionnalites">Fonctionnalités</a>
+      <a href="#installation">Installation</a>
+      <a class="btn btn-coral btn-small" href="https://github.com/wI-studio/liste-maligne">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <span class="badge">📱 Application Android · gratuite · sans compte</span>
+      <h1>La liste de courses qui range tout, <span class="accent">toute seule.</span></h1>
+      <p class="lead">Liste Maligne trie tes articles par rayon de supermarché, estime ton budget en temps réel et veille à ce que tu n’oublies rien. Joyeuse, rapide, et 100 % locale : tes données restent sur ton téléphone.</p>
+      <div class="cta-row">
+        <a class="btn btn-coral" href="https://github.com/wI-studio/liste-maligne/actions/runs/50454729619">⬇ Télécharger l’APK Android</a>
+        <a class="btn btn-ghost" href="https://github.com/wI-studio/liste-maligne">Voir le code source</a>
+      </div>
+      <div class="points">
+        <span>Android 8.0 et +</span>
+        <span>Aucune publicité</span>
+        <span>Aucun serveur, aucun compte</span>
+      </div>
+    </div>
+
+    <div class="phone" aria-label="Aperçu de l’application">
+      <div class="screen">
+        <div class="appbar">
+          <img src="icon.png" alt="">
+          <strong>Liste Maligne</strong>
+        </div>
+        <div class="progress-card">
+          <div class="progress-top">
+            <span class="pct" id="pct">50 %</span>
+            <span class="phrase" id="phrase">Ça sent bon, le panier se remplit !</span>
+          </div>
+          <div class="bar"><i id="barfill"></i></div>
+        </div>
+        <div class="search">🔍 Rechercher un article…</div>
+        <div class="aisle"><span class="dot" style="background:#DFF5E3">🥦</span> Fruits &amp; Légumes</div>
+        <div class="item done"><span class="box">✓</span><span class="name">Tomates cerises</span><span class="qty">1 barquette</span><span class="price">2,40 €</span></div>
+        <div class="item"><span class="box"></span><span class="name">Carottes</span><span class="qty">1 kg</span><span class="price">1,20 €</span></div>
+        <div class="aisle"><span class="dot" style="background:#FFE7D5">🥫</span> Épicerie</div>
+        <div class="item"><span class="box"></span><span class="name">Pâtes spaghetti</span><span class="qty">1 paquet</span><span class="price">1,20 €</span></div>
+        <div class="item done"><span class="box">✓</span><span class="name">Café moulu</span><span class="qty">1 boîte</span><span class="price">3,60 €</span></div>
+        <p class="hint">👆 Sur l’écran d’accueil, les cases se cochent pour de vrai !</p>
+      </div>
+    </div>
+  </div>
+
+  <section id="fonctionnalites">
+    <h2>Maligne, mais pas compliquée</h2>
+    <p class="sub">Tout ce qu’il faut pour faire ses courses sans rien oublier — et rien de plus.</p>
+    <div class="grid">
+      <div class="feature">
+        <div class="ico" style="background:#DFF5E3">🥦</div>
+        <h3>Triée par rayon</h3>
+        <p>La liste suit ton parcours dans le magasin : fruits et légumes, boulangerie, épicerie, frais… Fini les allers-retours entre les rayons.</p>
+      </div>
+      <div class="feature">
+        <div class="ico" style="background:#FFE29A">💶</div>
+        <h3>Budget estimé</h3>
+        <p>Ajoute un prix à chaque article : le total et ce qu’il te reste à acheter s’affichent en temps réel, avant même de passer en caisse.</p>
+      </div>
+      <div class="feature">
+        <div class="ico" style="background:#FFE0D6">🔥</div>
+        <h3>Priorités malines</h3>
+        <p>Marque « urgent » une promo à ne pas rater, et « à acheter en dernier » le frais et les surgelés, pour garder la chaîne du froid.</p>
+      </div>
+      <div class="feature">
+        <div class="ico" style="background:#E4DEFF">🔍</div>
+        <h3>Recherche tolérante</h3>
+        <p>« cafe » trouve « Café moulu », « legumes » trouve « Légumes » : la recherche ignore la casse et les accents.</p>
+      </div>
+      <div class="feature">
+        <div class="ico" style="background:#D6EEFF">🗂️</div>
+        <h3>Quantités et unités</h3>
+        <p>1 kg de carottes, 4 yaourts, 1 bouteille de jus… Ajuste les quantités d’un geste, directement dans la liste.</p>
+      </div>
+      <div class="feature">
+        <div class="ico" style="background:#FFDCE8">🔒</div>
+        <h3>100 % locale</h3>
+        <p>Aucun compte, aucun serveur, aucune publicité : ta liste est stockée uniquement sur ton téléphone. Tu la partages seulement si tu le décides.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="installation">
+    <h2>Installée en une minute</h2>
+    <p class="sub">L’APK est compilé automatiquement par GitHub Actions à chaque mise à jour de l’application.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>Télécharge l’APK</h3>
+        <p>Clique sur le bouton de téléchargement ci-dessus, puis récupère l’artefact <strong>liste-maligne-apk</strong> dans le run GitHub Actions, et décompresse-le.</p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>Ouvre le fichier</h3>
+        <p>Ouvre <strong>liste-maligne-1.0.0-release.apk</strong> sur ton téléphone Android. Si demandé, autorise l’installation « depuis cette source ».</p>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>À toi de jouer</h3>
+        <p>Ajoute tes articles (ou pars des exemples fournis) et laisse la malice faire le reste : rayons triés, budget estimé, zéro oubli.</p>
+      </div>
+    </div>
+    <p class="note">💡 <strong>Android uniquement :</strong> un fichier APK est le format d’installation Android — il ne s’installe pas sur iPhone ou iPad. Prérequis : <strong>Android 8.0 ou supérieur</strong>.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://github.com/wI-studio/liste-maligne">Code source</a>
+      <a href="https://github.com/wI-studio/liste-maligne/actions">Téléchargements GitHub Actions</a>
+      <a href="https://github.com/wI-studio/liste-maligne/releases">Releases</a>
+    </div>
+    <p>Liste Maligne 🧺 — ton panier, ta malice, zéro oubli.</p>
+  </div>
+</footer>
+
+<script>
+  // Petit clin d'œil : les cases du téléphone se cochent, la progression suit.
+  var pct = document.getElementById('pct');
+  var phrase = document.getElementById('phrase');
+  var bar = document.getElementById('barfill');
+  var boxes = document.querySelectorAll('.item .box');
+  function maj() {
+    var total = boxes.length;
+    var coches = document.querySelectorAll('.item.done').length;
+    var p = Math.round(coches * 100 / total);
+    pct.textContent = p + ' %';
+    bar.style.width = p + '%';
+    phrase.textContent =
+      p === 100 ? 'Panier plein, mission accomplie ! 🎉' :
+      p >= 66 ? 'Encore un petit effort, champion des rayons !' :
+      p >= 33 ? 'Ça sent bon, le panier se remplit !' :
+      p > 0 ? 'Bonne pioche, continue comme ça !' :
+      'À toi de jouer, fin limier des courses !';
+  }
+  boxes.forEach(function(box) {
+    box.addEventListener('click', function() {
+      var item = box.parentElement;
+      item.classList.toggle('done');
+      box.textContent = item.classList.contains('done') ? '✓' : '';
+      maj();
+    });
+  });
+  maj();
+</script>
+</body>
+</html>
