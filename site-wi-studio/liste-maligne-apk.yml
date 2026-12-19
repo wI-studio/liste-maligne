@@ -1,0 +1,45 @@
+name: Mettre à jour l'APK Liste Maligne
+
+# Récupère l'APK de la Release GitHub de Liste Maligne (dépôt
+# wI-studio/liste-maligne) et le dépose à la racine de ce site,
+# comme Calculo.apk. À relancer à la main ici après chaque nouvelle
+# Release Liste Maligne (onglet Actions → Run workflow).
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/liste-maligne-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: Télécharger et publier l'APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le site
+        uses: actions/checkout@v4
+
+      - name: Télécharger l'APK de la Release Liste Maligne v1.0.0
+        run: |
+          curl --fail --location --output ListeMaligne.apk \
+            https://github.com/wI-studio/liste-maligne/releases/download/v1.0.0/liste-maligne-1.0.0-release.apk
+          test -s ListeMaligne.apk
+          head -c 2 ListeMaligne.apk | grep -q PK
+          ls -lh ListeMaligne.apk
+
+      - name: Publier l'APK sur le site (si nouveau)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ListeMaligne.apk
+          if git diff --cached --quiet; then
+            echo "APK déjà à jour, rien à publier."
+            exit 0
+          fi
+          git commit -m "Ajouter Liste Maligne 1.0.0 (APK depuis la Release GitHub)"
+          git push
