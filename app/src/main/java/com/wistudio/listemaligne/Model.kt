@@ -106,7 +106,7 @@ fun sortShoppingItems(items: List<ShoppingItem>, mode: SortMode): List<ShoppingI
             .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
     )
     SortMode.NOM -> items.sortedWith(
-        compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        compareBy<ShoppingItem>(String.CASE_INSENSITIVE_ORDER) { it.name }
             .thenBy { categoryIndex(it.category) }
     )
     SortMode.A_COCHER -> items.sortedWith(
