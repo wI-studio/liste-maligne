@@ -31,6 +31,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
@@ -62,7 +63,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -78,7 +78,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -250,7 +249,7 @@ private fun ListeMaligneApp() {
         topBar = {
             TopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFFFFC53D),
+                    containerColor = Color(0xFFFFE29A),
                     titleContentColor = Color(0xFF3B1173),
                     actionIconContentColor = Color(0xFF3B1173)
                 ),
@@ -258,7 +257,7 @@ private fun ListeMaligneApp() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
+                                .size(40.dp)
                                 .clip(CircleShape)
                                 .background(Color.White),
                             contentAlignment = Alignment.Center
@@ -267,22 +266,15 @@ private fun ListeMaligneApp() {
                                 imageVector = Icons.Filled.ShoppingCart,
                                 contentDescription = null,
                                 tint = Color(0xFF6D28D9),
-                                modifier = Modifier.size(26.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                         Spacer(modifier = Modifier.width(12.dp))
-                        Column {
-                            Text(
-                                text = "Liste Maligne",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                            Text(
-                                text = "Ton panier, ta malice, zéro oubli !",
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
+                        Text(
+                            text = "Liste Maligne",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold
+                        )
                     }
                 },
                 actions = {
@@ -305,6 +297,48 @@ private fun ListeMaligneApp() {
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false }
                     ) {
+                        Text(
+                            text = "Trier la liste",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp)
+                        )
+                        SortMode.values().forEach { mode ->
+                            DropdownMenuItem(
+                                text = { Text(mode.label) },
+                                leadingIcon = {
+                                    if (sortMode == mode) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Check,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
+                                },
+                                onClick = {
+                                    sortMode = mode
+                                    menuExpanded = false
+                                }
+                            )
+                        }
+                        DropdownMenuItem(
+                            text = { Text("Masquer les articles cochés") },
+                            leadingIcon = {
+                                if (hideChecked) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Check,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            },
+                            onClick = {
+                                hideChecked = !hideChecked
+                                menuExpanded = false
+                            }
+                        )
+                        HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text("Ajouter des exemples") },
                             onClick = {
@@ -379,7 +413,7 @@ private fun ListeMaligneApp() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
-                placeholder = { Text("Chercher un trésor du supermarché…") },
+                placeholder = { Text("Rechercher un article…") },
                 leadingIcon = {
                     Icon(Icons.Filled.Search, contentDescription = "Rechercher")
                 },
@@ -394,59 +428,38 @@ private fun ListeMaligneApp() {
                 shape = RoundedCornerShape(28.dp)
             )
 
-            LazyRow(
-                modifier = Modifier.padding(top = 10.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-            ) {
-                val categoryChoices = listOf("Toutes") + ALL_CATEGORIES
-                items(categoryChoices, key = { it }) { category ->
-                    val count = if (category == "Toutes") {
-                        items.size
-                    } else {
-                        items.count { it.category == category }
+            if (items.isNotEmpty()) {
+                LazyRow(
+                    modifier = Modifier.padding(top = 8.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                ) {
+                    // Only aisles actually present in the list (plus the current
+                    // selection if it has just become empty): far fewer chips.
+                    val presentCategories =
+                        ALL_CATEGORIES.filter { cat -> items.any { it.category == cat } } +
+                            items.map { it.category }.distinct().filter { it !in ALL_CATEGORIES }
+                    val categoryChoices = listOf("Toutes") + presentCategories +
+                        if (selectedCategory != "Toutes" && selectedCategory !in presentCategories) {
+                            listOf(selectedCategory)
+                        } else {
+                            emptyList()
+                        }
+                    items(categoryChoices, key = { it }) { category ->
+                        val label = if (category == "Toutes") {
+                            "Toutes"
+                        } else {
+                            "${categoryEmoji(category)} $category"
+                        }
+                        FilterChip(
+                            selected = selectedCategory == category,
+                            onClick = { selectedCategory = category },
+                            label = { Text(label) }
+                        )
                     }
-                    val label = if (category == "Toutes") {
-                        "Toutes ($count)"
-                    } else {
-                        "${categoryEmoji(category)} $category ($count)"
-                    }
-                    FilterChip(
-                        selected = selectedCategory == category,
-                        onClick = { selectedCategory = category },
-                        label = { Text(label) }
-                    )
                 }
             }
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Masquer cochés",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Switch(checked = hideChecked, onCheckedChange = { hideChecked = it })
-                Spacer(modifier = Modifier.weight(1f))
-            }
-
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-            ) {
-                items(SortMode.values().toList(), key = { it.name }) { mode ->
-                    FilterChip(
-                        selected = sortMode == mode,
-                        onClick = { sortMode = mode },
-                        label = { Text(mode.label) }
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             when {
                 items.isEmpty() -> EmptyListState(
@@ -652,96 +665,62 @@ private fun ProgressCard(items: List<ShoppingItem>, percent: Int) {
     val remainingTotal = remainingPrice(items)
     val overallTotal = totalPrice(items)
 
-    Box(
+    Card(
         modifier = Modifier
-            .padding(horizontal = 16.dp, vertical = 14.dp)
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        Color(0xFF6D28D9),
-                        Color(0xFFFF6B4A),
-                        Color(0xFFF59E0B)
-                    )
-                )
-            )
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        )
     ) {
-        Column(modifier = Modifier.padding(20.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "$percent %",
-                        style = MaterialTheme.typography.displaySmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = Color.White
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = motivationalPhrase(percent, items.size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = Color.White.copy(alpha = 0.92f)
-                    )
-                }
                 Text(
-                    text = "🥦",
-                    fontSize = 30.sp,
-                    modifier = Modifier.graphicsLayer { rotationZ = -10f }
+                    text = "$percent %",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary
                 )
-                Spacer(modifier = Modifier.width(2.dp))
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = "🥐",
-                    fontSize = 30.sp,
-                    modifier = Modifier.graphicsLayer { rotationZ = 8f }
-                )
-                Spacer(modifier = Modifier.width(2.dp))
-                Text(
-                    text = "🧀",
-                    fontSize = 30.sp,
-                    modifier = Modifier.graphicsLayer { rotationZ = -6f }
+                    text = motivationalPhrase(percent, items.size),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    modifier = Modifier.weight(1f)
                 )
             }
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(9.dp))
             LinearProgressIndicator(
                 progress = percent / 100f,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(12.dp)
+                    .height(8.dp)
                     .clip(RoundedCornerShape(50)),
-                color = Color(0xFFFFC53D),
-                trackColor = Color.White.copy(alpha = 0.35f)
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
-            Spacer(modifier = Modifier.height(14.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                StatPill(text = "✓ $checkedCount/${items.size} cochés")
-                StatPill(
-                    text = when {
-                        overallTotal > 0.0 -> "Reste ≈ ${formatPrice(remainingTotal)} / ${formatPrice(overallTotal)}"
-                        else -> "$remaining à acheter"
-                    }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "$checkedCount/${items.size} cochés · $remaining restants",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Spacer(modifier = Modifier.weight(1f))
+                if (overallTotal > 0.0) {
+                    Text(
+                        text = "Reste ≈ ${formatPrice(remainingTotal)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
             }
         }
     }
-}
-
-@Composable
-private fun StatPill(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodySmall,
-        fontWeight = FontWeight.Bold,
-        color = Color.White,
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.22f))
-            .padding(horizontal = 12.dp, vertical = 6.dp)
-    )
 }
 
 @Composable
@@ -772,12 +751,7 @@ private fun CategoryHeader(category: String, count: Int) {
         Text(
             text = if (count == 1) "1 article" else "$count articles",
             style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(color.copy(alpha = 0.16f))
-                .padding(horizontal = 10.dp, vertical = 5.dp)
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -811,10 +785,10 @@ private fun ShoppingItemRow(
         ) {
             Box(
                 modifier = Modifier
-                    .width(6.dp)
-                    .height(54.dp)
+                    .width(5.dp)
+                    .height(42.dp)
                     .clip(RoundedCornerShape(50))
-                    .background(aisleColor.copy(alpha = if (item.checked) 0.35f else 1f))
+                    .background(aisleColor.copy(alpha = if (item.checked) 0.3f else 0.7f))
             )
             Spacer(modifier = Modifier.width(4.dp))
             Checkbox(
@@ -823,7 +797,7 @@ private fun ShoppingItemRow(
                 colors = CheckboxDefaults.colors(
                     checkedColor = Color(0xFF1FA36B),
                     checkmarkColor = Color.White,
-                    uncheckedColor = aisleColor
+                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
             Column(modifier = Modifier.weight(1f)) {
@@ -852,13 +826,9 @@ private fun ShoppingItemRow(
                 ) {
                     Text(
                         text = quantityLabel(item),
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(aisleColor.copy(alpha = 0.18f))
-                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                        color = MaterialTheme.colorScheme.primary
                     )
                     if (item.priority == PRIORITY_URGENT) {
                         Spacer(modifier = Modifier.width(8.dp))
@@ -921,7 +891,7 @@ private fun ShoppingItemRow(
                 Icon(
                     imageVector = Icons.Filled.Delete,
                     contentDescription = "Supprimer ${item.name}",
-                    tint = MaterialTheme.colorScheme.error
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }

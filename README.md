@@ -30,8 +30,9 @@ zéro oubli dans les rayons.
   via le menu de partage Android.
 - **100 % local** : aucune inscription, aucun serveur, aucune pub.
   La liste est stockée sur le téléphone (SharedPreferences).
-- **Interface joyeuse** : fond crème ensoleillé, dégradé violet→corail,
-  une couleur par rayon, panier mascotte souriant en guise de logo
+- **Interface joyeuse mais respirable** : fond crème ensoleillé, barre de
+  progression compacte, tris et filtres rangés dans le menu, une couleur
+  par rayon en touche discrète, panier mascotte souriant en guise de logo
   (icône générée par `tools/generate_icon.py`), mode sombre automatique.
 
 ## Télécharger l'APK (sans compiler)
