@@ -624,7 +624,7 @@ private fun ProgressCard(items: List<ShoppingItem>, percent: Int) {
             }
             Spacer(modifier = Modifier.height(10.dp))
             LinearProgressIndicator(
-                progress = { percent / 100f },
+                progress = percent / 100f,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(10.dp)
