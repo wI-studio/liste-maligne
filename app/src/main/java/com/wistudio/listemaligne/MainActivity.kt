@@ -7,8 +7,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,8 +46,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -81,10 +81,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
@@ -528,7 +531,7 @@ private fun ListeMaligneApp() {
                             top = 4.dp,
                             bottom = 96.dp
                         ),
-                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)
                     ) {
                         if (groupedByRayon) {
                             val categoriesInOrder =
@@ -729,17 +732,17 @@ private fun CategoryHeader(category: String, count: Int) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 14.dp, bottom = 4.dp),
+            .padding(top = 10.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(42.dp)
+                .size(36.dp)
                 .clip(CircleShape)
                 .background(color.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = categoryEmoji(category), fontSize = 21.sp)
+            Text(text = categoryEmoji(category), fontSize = 19.sp)
         }
         Spacer(modifier = Modifier.width(10.dp))
         Text(
@@ -757,6 +760,44 @@ private fun CategoryHeader(category: String, count: Int) {
 }
 
 @Composable
+private fun CompactCheckbox(
+    checked: Boolean,
+    uncheckedColor: Color,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val checkColor = Color(0xFF1FA36B)
+    Box(
+        modifier = Modifier
+            .size(38.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .toggleable(value = checked, role = Role.Checkbox) { onCheckedChange(it) },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(24.dp)
+                .clip(RoundedCornerShape(7.dp))
+                .background(if (checked) checkColor else Color.Transparent)
+                .border(
+                    width = 2.dp,
+                    color = if (checked) checkColor else uncheckedColor,
+                    shape = RoundedCornerShape(7.dp)
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (checked) {
+                Icon(
+                    imageVector = Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ShoppingItemRow(
     item: ShoppingItem,
     onCheckedChange: (Boolean) -> Unit,
@@ -766,7 +807,7 @@ private fun ShoppingItemRow(
 ) {
     val aisleColor = categoryColor(item.category)
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (item.checked) {
@@ -780,124 +821,152 @@ private fun ShoppingItemRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onEdit() }
-                .padding(horizontal = 10.dp, vertical = 10.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .width(5.dp)
-                    .height(42.dp)
+                    .width(4.dp)
+                    .height(34.dp)
                     .clip(RoundedCornerShape(50))
                     .background(aisleColor.copy(alpha = if (item.checked) 0.3f else 0.7f))
             )
-            Spacer(modifier = Modifier.width(4.dp))
-            Checkbox(
+            Spacer(modifier = Modifier.width(2.dp))
+            CompactCheckbox(
                 checked = item.checked,
-                onCheckedChange = { checked -> onCheckedChange(checked) },
-                colors = CheckboxDefaults.colors(
-                    checkedColor = Color(0xFF1FA36B),
-                    checkmarkColor = Color.White,
-                    uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                uncheckedColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                onCheckedChange = onCheckedChange
             )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = item.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    textDecoration = if (item.checked) TextDecoration.LineThrough else null,
-                    color = if (item.checked) {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    }
-                )
-                if (item.note.isNotBlank()) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 6.dp)
+            ) {
+                Row(verticalAlignment = Alignment.Top) {
                     Text(
-                        text = item.note,
-                        style = MaterialTheme.typography.bodySmall,
-                        fontStyle = FontStyle.Italic,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        text = item.name,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        textDecoration = if (item.checked) TextDecoration.LineThrough else null,
+                        color = if (item.checked) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                        maxLines = 2
                     )
+                    if (item.price > 0.0) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = formatPrice(item.lineTotal),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
                 Row(
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = 2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = quantityLabel(item),
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = MaterialTheme.colorScheme.primary
                     )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(text = categoryEmoji(item.category), fontSize = 13.sp)
                     if (item.priority == PRIORITY_URGENT) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         PriorityBadge(text = "🔥 Urgent", container = Color(0xFFFFE3CC), content = Color(0xFF8A3D00))
                     }
                     if (item.priority == PRIORITY_LAST) {
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
                         PriorityBadge(text = "❄️ En dernier", container = Color(0xFFD6EEFF), content = Color(0xFF0B4A6F))
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = categoryEmoji(item.category),
-                        fontSize = 14.sp
-                    )
-                }
-            }
-            if (item.price > 0.0) {
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text = formatPrice(item.lineTotal),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                    if (item.quantity > 1) {
+                    if (item.note.isNotBlank()) {
+                        Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = formatPrice(item.price),
+                            text = "• ${item.note}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            fontStyle = FontStyle.Italic,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                     }
                 }
-                Spacer(modifier = Modifier.width(4.dp))
             }
-            IconButton(
-                onClick = {
-                    if (item.quantity > 1) {
-                        onQuantityChange(item.copy(quantity = item.quantity - 1))
-                    }
-                },
-                enabled = item.quantity > 1,
-                modifier = Modifier.size(36.dp)
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Filled.Remove, contentDescription = "Diminuer la quantité")
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .clickable(enabled = item.quantity > 1) {
+                            onQuantityChange(item.copy(quantity = item.quantity - 1))
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Remove,
+                        contentDescription = "Diminuer la quantité",
+                        modifier = Modifier.size(18.dp),
+                        tint = if (item.quantity > 1) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                        }
+                    )
+                }
+                Text(
+                    text = item.quantity.toString(),
+                    modifier = Modifier.width(20.dp),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.ExtraBold
+                )
+                Box(
+                    modifier = Modifier
+                        .size(30.dp)
+                        .clip(CircleShape)
+                        .clickable {
+                            onQuantityChange(item.copy(quantity = (item.quantity + 1).coerceAtMost(99)))
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Add,
+                        contentDescription = "Augmenter la quantité",
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
-            Text(
-                text = item.quantity.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.width(28.dp)
-            )
-            IconButton(
-                onClick = {
-                    onQuantityChange(item.copy(quantity = (item.quantity + 1).coerceAtMost(99)))
-                },
-                modifier = Modifier.size(36.dp)
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .clickable { onDelete() },
+                contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Filled.Add, contentDescription = "Augmenter la quantité")
-            }
-            IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Filled.Delete,
                     contentDescription = "Supprimer ${item.name}",
+                    modifier = Modifier.size(20.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
     }
 }
-
 @Composable
 private fun PriorityBadge(text: String, container: Color, content: Color) {
     Text(
