@@ -1,0 +1,24 @@
+# Build output
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+dist/
+*.apk
+*.aab
+
+# Android Studio / IDE
+*.iml
+.idea/
+local.properties
+*.hprof
+
+# Signing secrets — never commit these
+keystore.properties
+*.jks
+*.keystore
+
+# OS
+.DS_Store
